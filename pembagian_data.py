@@ -20,6 +20,7 @@ yaml_file.write_text(
             "path": DATASET_DIR.as_posix(),
             "train": "autosplit_train.txt",
             "val":"autosplit_val.txt",
+            # "test": "autosplit_test.txt"
             "names": dict(enumerate(names)),
         },
         allow_unicode=True,

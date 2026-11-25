@@ -3,3 +3,4 @@ dataset_sekunder/
 data_processed/
 dataset-anotated-*/
 check_df.py
+__pycache__/
