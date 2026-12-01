@@ -1,15 +1,15 @@
 import cv2
-import numpy as np
 import os
 import json
 
 def letterbox_resize(img, target_size=640, pad_color=(114,114,114)):
     """
-    - Resize gambar ke target_size x target_size dengan letterbox.
-    - Pada data primer dimana gambar memiliki aspect ratio 1:1, padding otomatis = 0.
-    - Sedangkan pada data sekunder dimana gambar memiliki aspect ratio yang beragam, 
-      padding ditambahkan agar gambar hasil pemerataan tetap sesuai bentuk aslinya
+    Fungsi ini melakukan resize gambar ke target_size x target_size dengan pendekatan letterbox.
+    Pada data primer dimana gambar memiliki aspect ratio 1:1, padding otomatis = 0.
+    Sedangkan pada data sekunder dimana gambar memiliki aspect ratio yang beragam, 
+    padding ditambahkan agar gambar hasil pemerataan tetap sesuai bentuk aslinya
     """
+    # mengambil ukuran asli dari gambar untuk menghitung faktor skala berdasarkan sisi terpanjang sebagai ukuran terbaru
     height, width = img.shape[:2]
     scale = target_size / max(height, width)
     new_width, new_height = int(round(width * scale)), int(round(height * scale))
@@ -24,11 +24,13 @@ def letterbox_resize(img, target_size=640, pad_color=(114,114,114)):
     top, bottom = padding_height // 2, padding_height - padding_height // 2
     left, right = padding_width // 2, padding_width - padding_width // 2
 
+    # Membuat padding
     img_padded = cv2.copyMakeBorder(
         img_resized, top, bottom, left, right,
         cv2.BORDER_CONSTANT, value=pad_color
     )
 
+    # metadata hasil letterbox untuk keperluan memantau hasil preprocessing
     metadata = {
         "original_size": [width, height],
         "scale": scale,
@@ -38,14 +40,17 @@ def letterbox_resize(img, target_size=640, pad_color=(114,114,114)):
         "pad_bottom": bottom,
         "new_size_before_pad": [new_width, new_height]
     }
-
     return img_padded, metadata
 
 def process_dataset(input_dir, output_dir, target_size=640, source_label="unknown"):
+    """
+    Fungsi ini memproses satu folder gambar sekaligus dengan membaca semua gambar di input_dir, 
+    memproses fungsi letterbox, menyimpan hasilnya ke output_dir, lalu mengumpulkan metadata tiap gambar.
+    """
     os.makedirs(output_dir, exist_ok=True)
     metadata_all = []
 
-    valid_ext = ('.jpg', '.jpeg', '.png', '.webp')
+    valid_ext = ('.jpg', '.jpeg', '.png', '.webp', '.jxl', '.avif')
     files = [f for f in os.listdir(input_dir) if f.lower().endswith(valid_ext)]
 
     for fname in files:
@@ -88,7 +93,7 @@ print(f"Total diproses: {len(all_metadata)} gambar")
 
 def validate_letterbox_output(output_dir, target_size=640):
     """Memastikan semua gambar hasil sudah tepat 640x640"""
-    files = [f for f in os.listdir(output_dir) if f.lower().endswith(('.jpg', '.png'))]
+    files = [f for f in os.listdir(output_dir) if f.lower().endswith(('.jpg', '.jpeg', '.png', '.webp', '.jxl', '.avif'))]
     errors = []
     
     for fname in files:
