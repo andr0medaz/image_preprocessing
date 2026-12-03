@@ -1,6 +1,9 @@
 import cv2
 import os
 import json
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent   # .../preprocessing/pemerataan_ukuran
 
 def letterbox_resize(img, target_size=640, pad_color=(114,114,114)):
     """
@@ -47,10 +50,13 @@ def process_dataset(input_dir, output_dir, target_size=640, source_label="unknow
     Fungsi ini memproses satu folder gambar sekaligus dengan membaca semua gambar di input_dir, 
     memproses fungsi letterbox, menyimpan hasilnya ke output_dir, lalu mengumpulkan metadata tiap gambar.
     """
+    if not os.path.isdir(input_dir):
+        raise FileNotFoundError(f"Folder input tidak ditemukan: {input_dir}")
+    
     os.makedirs(output_dir, exist_ok=True)
     metadata_all = []
 
-    valid_ext = ('.jpg', '.jpeg', '.png', '.webp', '.jxl', '.avif')
+    valid_ext = ('.jpg')
     files = [f for f in os.listdir(input_dir) if f.lower().endswith(valid_ext)]
 
     for fname in files:
@@ -73,27 +79,33 @@ def process_dataset(input_dir, output_dir, target_size=640, source_label="unknow
 
     return metadata_all
 
+INPUT_PRIMER   = BASE_DIR / "dataset_primer"
+INPUT_SEKUNDER = BASE_DIR / "dataset_sekunder"
+OUTPUT_DIR     = BASE_DIR / "data_processed"
+
 # Menjalankan kedua fungsi letterbox_resize dan process_dataset
 meta_primer = process_dataset(
-    "dataset_primer/", "data_processed/",
+    # "dataset_primer/", "data_processed/",
+    INPUT_PRIMER, OUTPUT_DIR,
     target_size=640, source_label="primer"
 )
 
 meta_sekunder = process_dataset(
-    "dataset_sekunder/", "data_processed",
+    # "dataset_sekunder/", "data_processed",
+    INPUT_SEKUNDER, OUTPUT_DIR,
     target_size=640, source_label="sekunder"
 )
 
 # Menyimpan metadata gabungan
 all_metadata = meta_primer + meta_sekunder
-with open("data_processed/resize_metadata.json", "w") as f:
+with open(OUTPUT_DIR / "resize_metadata.json", "w") as f:
     json.dump(all_metadata, f, indent=2)
 
 print(f"Total diproses: {len(all_metadata)} gambar")
 
 def validate_letterbox_output(output_dir, target_size=640):
     """Memastikan semua gambar hasil sudah tepat 640x640"""
-    files = [f for f in os.listdir(output_dir) if f.lower().endswith(('.jpg', '.jpeg', '.png', '.webp', '.jxl', '.avif'))]
+    files = [f for f in os.listdir(output_dir) if f.lower().endswith(('.jpg'))]
     errors = []
     
     for fname in files:
@@ -106,4 +118,4 @@ def validate_letterbox_output(output_dir, target_size=640):
     else:
         print(f"Semua {len(files)} gambar sudah valid {target_size}x{target_size}")
 
-validate_letterbox_output("data_processed/", 640)
+validate_letterbox_output(OUTPUT_DIR, 640)
