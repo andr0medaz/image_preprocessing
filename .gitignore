@@ -5,3 +5,4 @@ dataset-anotated-*/
 check_df.py
 __pycache__/
 scrapping*/
+dataset/
