@@ -1,6 +1,6 @@
 dataset_primer/
 dataset_sekunder/
-data_processed/
+data_processed_*/
 dataset-anotated-*/
 check_df.py
 __pycache__/
