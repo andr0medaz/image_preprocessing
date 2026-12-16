@@ -11,9 +11,8 @@ https://docs.ultralytics.com/reference/data/split
 """
 autosplit(path=DATASET_DIR / "images", weights=(0.8, 0.1, 0.1), annotated_only=True)
 
-"""
-membuat data.yaml berdasarkan classes.txt hasil export dari label studio
-"""
+
+# membuat data.yaml berdasarkan classes.txt hasil export dari label studio
 names = [l.strip() for l in (DATASET_DIR / "classes.txt").read_text(encoding="utf-8").splitlines() if l.strip()]
 yaml_file = DATASET_DIR / "data.yaml"
 yaml_file.write_text(
